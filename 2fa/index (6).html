@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل المصادقة الثنائية 2FA بالعربي — شرح وتطبيقات وخطوات تفعيل</title>
+<meta name="description" content="دليل عربي كامل للمصادقة الثنائية: الفرق بين SMS وTOTP والمفتاح الفيزيائي وpasskeys، أفضل تطبيقات المصادقة، خطوات التفعيل والاسترداد لكل خدمة، وكتالوج 2500+ خدمة تدعم 2FA.">
+<meta name="theme-color" content="#12233b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+@media (max-width:700px){
+  .table-wrap{border:none; overflow:visible}
+  table.cmp{min-width:0; display:block; border-collapse:separate}
+  table.cmp thead{display:none}
+  table.cmp tbody{display:block}
+  table.cmp tr{display:block; background:#fff; border:1px solid var(--line); border-radius:14px; margin-bottom:.8rem; padding:.35rem .2rem; box-shadow:var(--shadow)}
+  table.cmp td{display:grid; grid-template-columns:34% 1fr; gap:.5rem; border-bottom:1px dashed var(--line); padding:.5rem .7rem; font-size:.9rem}
+  table.cmp tr td:last-child{border-bottom:none}
+  table.cmp td::before{content:attr(data-label); font-weight:700; color:var(--muted); font-size:.76rem; line-height:1.9}
+  table.cmp td.name{display:block; font-size:1.02rem; border-bottom:1px solid var(--line); background:var(--brand-soft); border-radius:10px 10px 0 0; margin:-.35rem -.2rem .2rem; padding:.55rem .7rem}
+  table.cmp td.name::before{content:none}
+  table.cmp td .meter{margin-top:.15rem}
+}
+</style>
+</head>
+<body>
+
+<header class="site-head page-head">
+  <div class="wrap">
+    <div class="head-top">
+      <a class="brand" href="../"><span class="logo">🛡️</span> دليل 2FA</a>
+      <nav class="head-links" aria-label="روابط">
+        <a href="../">→ دليل الأدوات</a>
+        <a href="#catalog">كل الخدمات</a>
+      </nav>
+    </div>
+    <div class="hero">
+      <h1>المصادقة الثنائية من الصفر: إيه الفرق، وأنهي تطبيق، وإزاي تفعّلها</h1>
+      <p>شرح مبسط بالعربي + خطوات التفعيل والاسترداد لكل خدمة مهمة + كتالوج كامل للخدمات اللي بتدعم 2FA.</p>
+    </div>
+    <div class="toc">
+      <a href="#compare">المقارنة</a>
+      <a href="#apps">التطبيقات</a>
+      <a href="#services">خطوات التفعيل</a>
+      <a href="#before">قبل ما تفعّل</a>
+      <a href="#lost">لو فقدت التليفون</a>
+      <a href="#warn">تحذيرات</a>
+      <a href="#check">قائمة التحقق</a>
+      <a href="#catalog">كل الخدمات</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section class="block" id="compare">
+      <h2>إيه الفرق بين طرق التحقق؟</h2>
+      <p class="lede">خمس طرق شائعة، مرتبة من الأضعف للأقوى. المبدأ واحد: حاجة تعرفها (كلمة المرور) + حاجة معاك (تليفون أو مفتاح).</p>
+      <div class="table-wrap">
+        <table class="cmp">
+          <thead><tr><th>الطريقة</th><th>بتشتغل إزاي</th><th>القوة</th><th>الميزة</th><th>العيب</th><th>تستخدمها إمتى</th></tr></thead>
+          <tbody id="cmpBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="apps">
+      <h2>تطبيقات المصادقة: أنهي واحد تختار؟</h2>
+      <p class="lede">كلهم بيولّدوا نفس نوع الأكواد (TOTP)، والفرق في النسخ الاحتياطي والتشفير والمنصات.</p>
+      <div class="apps" id="appsGrid"></div>
+    </section>
+
+    <section class="block" id="services">
+      <h2>خطوات التفعيل لكل خدمة</h2>
+      <p class="lede">اضغط على اسم الخدمة تشوف الخطوات والاسترداد. الخطوات مكتوبة على الواجهات الحالية، ولو في اختلاف بسيط في الأسماء ابحث عن كلمة «أمان» أو «Security».</p>
+      <div id="svcList"></div>
+    </section>
+
+    <section class="block" id="before">
+      <h2>قبل ما تفعّل: خمس خطوات تحميك من القفل</h2>
+      <div id="beforeList"></div>
+    </section>
+
+    <section class="block" id="lost">
+      <h2>لو فقدت التليفون</h2>
+      <p class="lede">الترتيب اللي بيفرق: الأول جرب رموز الاحتياط، وبعدها النسخة التانية من التطبيق، وبعدها استرداد الحساب الرسمي.</p>
+      <div class="warn" style="background:var(--brand-soft); border-color:var(--brand)">
+        <h4 style="color:var(--brand)">الترتيب الصح</h4>
+        <p>١) رمز احتياط واحد من اللي حفظتهم. ٢) تطبيق المصادقة على جهاز تاني لو كنت مسجّل نفس المفتاح. ٣) مفتاح فيزيائي احتياطي. ٤) صفحة الاسترداد الرسمية للخدمة. ٥) الدعم مع إثبات هوية — وده اللي بياخد أيام، عشان كده الخطوات اللي فوق أهم.</p>
+      </div>
+      <p class="lede" style="margin-top:1rem">خطوات الاسترداد لكل خدمة موجودة جوه قسم التفعيل فوق، تحت كل خدمة.</p>
+    </section>
+
+    <section class="block" id="warn">
+      <h2>تحذيرات لازم تعرفها</h2>
+      <div id="warnList"></div>
+    </section>
+
+    <section class="block" id="check">
+      <h2>قائمة التحقق</h2>
+      <p class="lede">علّم على اللي خلصته. التقدم بيتحفظ في متصفحك لوحده (localStorage) — مفيش سيرفر ولا حساب.</p>
+      <div class="progress"><span id="checkBar"></span></div>
+      <div id="checkCount" class="hint" style="margin-bottom:.6rem"></div>
+      <div id="checkList"></div>
+      <button class="btn" id="checkReset" type="button" style="margin-top:1rem">إعادة ضبط القائمة</button>
+    </section>
+
+    <section class="block" id="catalog">
+      <h2>كل الخدمات المدعومة</h2>
+      <p class="lede" id="catLede">كتالوج مأخوذ من مشروع 2factorauth (رخصة MIT)، محفوظ داخل الموقع ويشتغل بدون إنترنت. اللينك في كل خدمة هو دليل التوثيق الرسمي.</p>
+      <div class="catalog-controls">
+        <div class="search-box" style="flex:1; min-width:240px">
+          <span class="ico" aria-hidden="true">🔍</span>
+          <input id="cq" type="search" placeholder="ابحث باسم الخدمة أو الدومين…" aria-label="بحث في الكتالوج" autocomplete="off">
+        </div>
+      </div>
+      <div class="filters" id="catFilters" style="margin-bottom:.8rem"></div>
+      <div class="count" id="catCount"></div>
+      <div class="cat-list" id="catList"></div>
+      <div class="more"><button class="btn" id="catMore" type="button">عرض المزيد</button></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-grid">
+    <div>
+      <b>دليل المصادقة الثنائية</b><br>
+      <span id="footMeta"></span>
+    </div>
+    <div class="foot-links">
+      <a href="../">دليل أدوات AI</a>
+      <a href="https://github.com/2factorauth/twofactorauth" rel="noopener noreferrer">مصدر الكتالوج</a>
+      <a href="https://github.com/newtech202643562/ai-tools-ar" rel="noopener noreferrer">الكود</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var D=null, CAT=[], shown=60, q="", type="all";
+  var TYPE_LABEL={totp:"تطبيق رموز",sms:"رسالة نصية",call:"مكالمة",email:"إيميل",u2f:"مفتاح أمان",hardware:"جهاز فيزيائي","custom-software":"تطبيق خاص","custom-hardware":"جهاز خاص"};
+  function el(t,c,x){ var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; }
+  function norm(s){ return (s||"").toString().toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim(); }
+  function meter(level){
+    var w=el("span","meter lvl"+level);
+    for(var i=0;i<5;i++){ var b=document.createElement("i"); if(i<level)b.className="on"; w.appendChild(b); }
+    return w;
+  }
+
+  function renderCompare(){
+    var tb=document.getElementById("cmpBody");
+    D.compare.forEach(function(r){
+      var tr=document.createElement("tr");
+      var n=el("td","name"); n.appendChild(document.createTextNode(r.icon+" "+r.name)); tr.appendChild(n);
+      function cell(label,node){ var td=el("td"); td.setAttribute("data-label",label); td.appendChild(node); tr.appendChild(td); return td; }
+      cell("بتشتغل إزاي", document.createTextNode(r.how));
+      var sm=meter(r.level); sm.appendChild(el("div","hint",r.strength));
+      cell("القوة", sm);
+      cell("الميزة", document.createTextNode(r.pros));
+      cell("العيب", document.createTextNode(r.cons));
+      cell("تستخدمها إمتى", document.createTextNode(r.when));
+      tb.appendChild(tr);
+    });
+  }
+
+  function renderApps(){
+    var g=document.getElementById("appsGrid");
+    D.apps.forEach(function(a){
+      var c=el("article","app");
+      c.appendChild(el("h3",null,a.name));
+      var dl=document.createElement("dl");
+      [["السعر",a.price],["المنصات",a.platforms],["نسخة احتياطية",a.backup],["التشفير",a.encryption]].forEach(function(p){
+        dl.appendChild(el("dt",null,p[0])); dl.appendChild(el("dd",null,p[1]));
+      });
+      c.appendChild(dl);
+      c.appendChild(el("div","choose",a.choose));
+      if(a.note) c.appendChild(el("div","hint",a.note));
+      var go=el("a","go","الموقع الرسمي ↗"); go.href=a.url; go.target="_blank"; go.rel="noopener noreferrer";
+      c.appendChild(go);
+      g.appendChild(c);
+    });
+  }
+
+  function renderServices(){
+    var wrap=document.getElementById("svcList");
+    D.services.forEach(function(s,i){
+      var d=document.createElement("details"); d.className="svc"; if(i===0) d.open=true;
+      var sm=document.createElement("summary");
+      sm.appendChild(document.createTextNode(s.icon+" "+s.name));
+      d.appendChild(sm);
+      var b=el("div","body");
+      if(s.note) b.appendChild(el("p","hint",s.note));
+      var ol=document.createElement("ol");
+      s.steps.forEach(function(st){ ol.appendChild(el("li",null,st)); });
+      b.appendChild(ol);
+      var rec=el("div","rec");
+      rec.appendChild(el("h4",null,"لو فقدت التليفون / الاسترداد"));
+      var ul=document.createElement("ul");
+      (s.recovery||[]).forEach(function(r){ ul.appendChild(el("li",null,r)); });
+      rec.appendChild(ul); b.appendChild(rec);
+      var go=el("a","go","دليل الخدمة الرسمي ↗"); go.href=s.url; go.target="_blank"; go.rel="noopener noreferrer"; go.style.display="inline-block"; go.style.marginTop=".6rem";
+      b.appendChild(go);
+      d.appendChild(b);
+      wrap.appendChild(d);
+    });
+  }
+
+  function renderBefore(){
+    var w=document.getElementById("beforeList");
+    D.before.forEach(function(b){
+      var x=el("div","warn"); x.style.background="var(--brand-soft)"; x.style.borderColor="var(--brand)";
+      var h=el("h4",null,b.t); h.style.color="var(--brand)";
+      x.appendChild(h); x.appendChild(el("p",null,b.d)); w.appendChild(x);
+    });
+  }
+  function renderWarn(){
+    var w=document.getElementById("warnList");
+    D.warnings.forEach(function(b){
+      var x=el("div","warn"); x.appendChild(el("h4",null,b.t)); x.appendChild(el("p",null,b.d)); w.appendChild(x);
+    });
+  }
+
+  var KEY="aiar-2fa-check-v1";
+  function getChecks(){
+    try{ return JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ return []; }
+  }
+  function renderCheck(){
+    var done=getChecks(), list=document.getElementById("checkList"); list.textContent="";
+    D.checklist.forEach(function(txt,i){
+      var row=el("div","check");
+      var inp=document.createElement("input"); inp.type="checkbox"; inp.id="chk"+i; inp.checked=done.indexOf(i)!==-1;
+      inp.addEventListener("change",function(){
+        var cur=getChecks(); var at=cur.indexOf(i);
+        if(inp.checked && at===-1) cur.push(i); else if(!inp.checked && at!==-1) cur.splice(at,1);
+        try{ localStorage.setItem(KEY,JSON.stringify(cur)); }catch(e){}
+        updateBar();
+      });
+      var lab=el("label",null,txt); lab.setAttribute("for","chk"+i);
+      row.appendChild(inp); row.appendChild(lab); list.appendChild(row);
+    });
+    updateBar();
+  }
+  function updateBar(){
+    var done=getChecks().length, total=D.checklist.length, pct=Math.round(done/total*100);
+    document.getElementById("checkBar").style.width=pct+"%";
+    document.getElementById("checkCount").textContent=done+" من "+total+" ("+pct+"٪)";
+  }
+
+  function renderTypeChips(){
+    var f=document.getElementById("catFilters"); f.textContent="";
+    var counts={};
+    CAT.forEach(function(s){ (s.t||[]).forEach(function(t){ counts[t]=(counts[t]||0)+1; }); });
+    var keys=Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; });
+    function chip(label,val,count){
+      var b=el("button","chip"); b.type="button"; b.setAttribute("aria-pressed", type===val?"true":"false");
+      b.appendChild(document.createTextNode(label)); if(count!=null){ var n=el("span","n",String(count)); b.appendChild(n); }
+      b.addEventListener("click",function(){ type=val; shown=60; renderTypeChips(); renderCatalog(); });
+      f.appendChild(b);
+    }
+    chip("كل الأنواع","all",CAT.length);
+    keys.forEach(function(k){ chip(TYPE_LABEL[k]||k,k,counts[k]); });
+  }
+
+  function catFiltered(){
+    var nq=norm(q);
+    return CAT.filter(function(s){
+      if(type!=="all" && (s.t||[]).indexOf(type)===-1) return false;
+      if(nq){ var hay=norm(s.n+" "+s.d+" "+(s.k||[]).join(" ")); if(hay.indexOf(nq)===-1) return false; }
+      return true;
+    });
+  }
+
+  function renderCatalog(){
+    var list=catFiltered();
+    var box=document.getElementById("catList"); box.textContent="";
+    list.slice(0,shown).forEach(function(s){
+      var c=el("div","svc-card");
+      c.appendChild(el("b",null,s.n));
+      c.appendChild(el("div","dom",s.d));
+      var types=el("div","types");
+      (s.t||[]).forEach(function(t){ types.appendChild(el("span","tpill "+t,TYPE_LABEL[t]||t)); });
+      c.appendChild(types);
+      if(s.u){ var a=el("a",null,"دليل التوثيق ↗"); a.href=s.u; a.target="_blank"; a.rel="noopener noreferrer"; c.appendChild(a); }
+      box.appendChild(c);
+    });
+    document.getElementById("catCount").textContent=list.length+" خدمة"+(list.length>shown?" — بظهر "+shown+" منهم":"");
+    document.getElementById("catMore").style.display=list.length>shown?"inline-flex":"none";
+    document.getElementById("catLede").textContent="كتالوج من مشروع 2factorauth (رخصة MIT)، محفوظ داخل الموقع ويشتغل بدون إنترنت. اللينك في كل خدمة هو دليل التوثيق الرسمي.";
+  }
+
+  function wire(){
+    document.getElementById("cq").addEventListener("input",function(e){ q=e.target.value; shown=60; renderCatalog(); });
+    document.getElementById("catMore").addEventListener("click",function(){ shown+=60; renderCatalog(); });
+    document.getElementById("checkReset").addEventListener("click",function(){
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      renderCheck();
+    });
+  }
+
+  Promise.all([
+    fetch("../data/2fa.json").then(function(r){ return r.json(); }),
+    fetch("../data/2fa-catalog.json").then(function(r){ return r.json(); })
+  ]).then(function(res){
+    D=res[0]; CAT=res[1];
+    renderCompare(); renderApps(); renderServices(); renderBefore(); renderWarn(); renderCheck(); wire();
+    renderTypeChips(); renderCatalog();
+    document.getElementById("footMeta").textContent = CAT.length+" خدمة في الكتالوج · الكتالوج محفوظ محلياً · بدون تتبع ولا أي اتصال خارجي وقت التشغيل.";
+  }).catch(function(e){
+    document.getElementById("catList").innerHTML='<div class="empty">مش قادر أحمّل ملفات البيانات.</div>';
+    console.error(e);
+  });
+})();
+</script>
+</body>
+</html>

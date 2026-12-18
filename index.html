@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل أدوات AI عربي — أدوات الذكاء الاصطناعي مشروحة بالعربي</title>
+<meta name="description" content="دليل عربي لأدوات الذكاء الاصطناعي: 153 أداة في 12 قسم، مع وصف عربي، السعر، دعم العربية، وتوفر API. كل اللينكات متحققة، ودليل كامل للمصادقة الثنائية.">
+<meta name="theme-color" content="#0d6e5a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <div class="head-top">
+      <a class="brand" href="./"><span class="logo">🧠</span> دليل أدوات AI عربي</a>
+      <nav class="head-links" aria-label="روابط">
+        <a href="2fa/">🛡️ دليل 2FA</a>
+        <a href="#" id="addLink">➕ أضف أداة</a>
+      </nav>
+    </div>
+    <div class="hero">
+      <h1>كل أدوات الذكاء الاصطناعي اللي تحتاجها، بالعربي</h1>
+      <p>أدوات مختارة في 12 قسم، كل واحدة بوصف عربي في سطر، سعرها، دعمها للعربية، وهل لها API. واللينكات كلها متفحصة واحدة واحدة.</p>
+    </div>
+    <div class="head-stats" id="stats"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="search-row">
+      <div class="search-box">
+        <span class="ico" aria-hidden="true">🔍</span>
+        <input id="q" type="search" placeholder="ابحث بالاسم أو الوصف… (اضغط / للانتقال للبحث)" aria-label="بحث في الأدوات" autocomplete="off">
+      </div>
+      <button class="btn" id="resetBtn" type="button">مسح الفلاتر</button>
+    </div>
+    <div class="filters" id="filters">
+      <div class="sortwrap">
+        <label for="sort">ترتيب:</label>
+        <select id="sort" class="sort">
+          <option value="default">افتراضي</option>
+          <option value="name">أبجدي</option>
+          <option value="new">الأحدث إضافة</option>
+          <option value="free">المجاني أولاً</option>
+          <option value="arabic">الأفضل للعربية</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <section id="recentSection" hidden>
+      <div class="section-head">
+        <h2>وصل حديثًا</h2>
+        <span class="sub" id="recentSub"></span>
+      </div>
+      <div class="recent" id="recent"></div>
+    </section>
+
+    <div class="section-head">
+      <h2 id="listTitle">كل الأدوات</h2>
+      <span class="sub" id="count"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <p><b>مفيش أداة مطابقة.</b></p>
+      <p>جرّب كلمة أقصر، أو امسح الفلاتر.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-grid">
+    <div>
+      <b>دليل أدوات AI عربي</b><br>
+      <span id="footMeta"></span>
+    </div>
+    <div class="foot-links">
+      <a href="2fa/">دليل المصادقة الثنائية</a>
+      <a href="#" id="addLink2">اقترح أداة</a>
+      <a href="data/tools.json">البيانات (JSON)</a>
+      <a href="https://github.com/newtech202643562/ai-tools-ar" rel="noopener noreferrer">الكود على GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" data-open="0">
+  <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var DATA = null, TOOLS = [], BYID = {};
+  var state = { q:"", cat:"all", free:false, arabic:false, api:false, sort:"default" };
+
+  var PRICE = { free:"مجاني", freemium:"مجاني بحدود", paid:"مدفوع" };
+  var PRICE_CLS = { free:"b-free", freemium:"b-freemium", paid:"b-paid" };
+  var AR = { yes:"يدعم العربية", partial:"عربي جزئي", no:"إنجليزي" };
+  var AR_CLS = { yes:"b-yes", partial:"b-partial", no:"b-no" };
+  var AR_RANK = { yes:0, partial:1, no:2 };
+
+  function norm(s){
+    return (s||"").toString().toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+      .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+      .replace(/\s+/g," ").trim();
+  }
+  function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function catName(id){ var c=(DATA.categories||[]).filter(function(x){return x.id===id;})[0]; return c?c.name:id; }
+  function catIcon(id){ var c=(DATA.categories||[]).filter(function(x){return x.id===id;})[0]; return c?c.icon:"•"; }
+  function fmtDate(iso){
+    if(!iso) return "";
+    var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); if(!m) return iso;
+    var months=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    return parseInt(m[3],10)+" "+months[parseInt(m[2],10)-1]+" "+m[1];
+  }
+  function badges(t){
+    var w=document.createElement("div"); w.className="badges";
+    function add(cls,txt){ var b=el("span","badge "+cls,txt); w.appendChild(b); }
+    add(PRICE_CLS[t.price]||"b-partial", PRICE[t.price]||t.price);
+    add(AR_CLS[t.arabic]||"b-partial", AR[t.arabic]||t.arabic);
+    if(t.api) add("b-api","API");
+    if(t.new) add("b-new","جديد");
+    return w;
+  }
+
+  function filtered(){
+    var q=norm(state.q);
+    var out=TOOLS.filter(function(t){
+      if(state.cat!=="all" && t.cat!==state.cat) return false;
+      if(state.free && t.price==="paid") return false;
+      if(state.arabic && t.arabic==="no") return false;
+      if(state.api && !t.api) return false;
+      if(q){
+        var hay=norm(t.name+" "+t.desc+" "+t.long+" "+t.fit+" "+catName(t.cat)+" "+(t.id||""));
+        if(hay.indexOf(q)===-1) return false;
+      }
+      return true;
+    });
+    var s=state.sort;
+    if(s==="name") out.sort(function(a,b){ return a.name.localeCompare(b.name,"ar"); });
+    else if(s==="new") out.sort(function(a,b){ return (b.new?1:0)-(a.new?1:0) || a.name.localeCompare(b.name,"ar"); });
+    else if(s==="free") out.sort(function(a,b){ return (a.price==="paid"?1:0)-(b.price==="paid"?1:0) || a.name.localeCompare(b.name,"ar"); });
+    else if(s==="arabic") out.sort(function(a,b){ return (AR_RANK[a.arabic]-AR_RANK[b.arabic]) || a.name.localeCompare(b.name,"ar"); });
+    return out;
+  }
+
+  function card(t){
+    var c=el("article","card");
+    var top=el("div","card-top");
+    var h=el("h3"); h.appendChild(document.createTextNode(t.name));
+    top.appendChild(h);
+    top.appendChild(el("span","cat",catIcon(t.cat)+" "+catName(t.cat)));
+    c.appendChild(top);
+    c.appendChild(el("p","desc",t.desc));
+    c.appendChild(badges(t));
+    var act=el("div","card-actions");
+    var b1=el("button","btn","التفاصيل"); b1.type="button";
+    b1.addEventListener("click",function(){ openTool(t.id); });
+    var b2=el("a","btn","الموقع"); b2.href=t.url; b2.target="_blank"; b2.rel="noopener noreferrer";
+    act.appendChild(b1); act.appendChild(b2);
+    c.appendChild(act);
+    return c;
+  }
+
+  function render(){
+    var list=filtered();
+    var grid=document.getElementById("grid");
+    grid.textContent="";
+    list.forEach(function(t){ grid.appendChild(card(t)); });
+    document.getElementById("empty").hidden = list.length>0;
+    document.getElementById("count").textContent = list.length===TOOLS.length
+      ? TOOLS.length+" أداة" : list.length+" من "+TOOLS.length+" أداة";
+    document.getElementById("listTitle").textContent = state.cat==="all" ? "كل الأدوات" : catName(state.cat);
+  }
+
+  function renderStats(){
+    var s=document.getElementById("stats"); s.textContent="";
+    var paid=TOOLS.filter(function(t){return t.price==="paid";}).length;
+    var freeish=TOOLS.length-paid;
+    var ar=TOOLS.filter(function(t){return t.arabic!=="no";}).length;
+    var api=TOOLS.filter(function(t){return t.api;}).length;
+    [["أداة",TOOLS.length],["قسم",(DATA.categories||[]).length],["مجاني أو بحدود",freeish],["تدعم العربية",ar],["بها API",api]].forEach(function(p){
+      var d=el("div","stat"); var b=el("b",null,String(p[1])); d.appendChild(b); d.appendChild(document.createTextNode(p[0])); s.appendChild(d);
+    });
+  }
+
+  function renderChips(){
+    var f=document.getElementById("filters");
+    var sortWrap=f.querySelector(".sortwrap");
+    Array.prototype.slice.call(f.querySelectorAll(".chip,.sep")).forEach(function(n){ n.remove(); });
+    function chip(label,count,active,onClick,extraCls){
+      var b=el("button","chip"+(extraCls?" "+extraCls:"")); b.type="button";
+      b.setAttribute("aria-pressed", active?"true":"false");
+      b.appendChild(document.createTextNode(label));
+      if(count!=null){ var n=el("span","n",String(count)); b.appendChild(n); }
+      b.addEventListener("click",onClick);
+      f.insertBefore(b, sortWrap);
+      return b;
+    }
+    chip("الكل",TOOLS.length,state.cat==="all",function(){ state.cat="all"; sync(); });
+    (DATA.categories||[]).forEach(function(c){
+      var n=TOOLS.filter(function(t){return t.cat===c.id;}).length;
+      chip(c.icon+" "+c.name,n,state.cat===c.id,function(){ state.cat=c.id; sync(); });
+    });
+    f.insertBefore(el("div","sep"), sortWrap);
+    chip("مجاني فقط",null,state.free,function(){ state.free=!state.free; sync(); });
+    chip("يدعم العربية",null,state.arabic,function(){ state.arabic=!state.arabic; sync(); });
+    chip("بها API",null,state.api,function(){ state.api=!state.api; sync(); });
+  }
+
+  function renderRecent(){
+    var news=TOOLS.filter(function(t){return t.new;});
+    var sec=document.getElementById("recentSection");
+    if(!news.length){ sec.hidden=true; return; }
+    sec.hidden=false;
+    document.getElementById("recentSub").textContent="أضيفت في تحديث "+fmtDate(DATA.meta.last_update||DATA.meta.verified_at)+" — "+news.length+" أداة";
+    var r=document.getElementById("recent"); r.textContent="";
+    news.forEach(function(t){
+      var c=el("div","recent-card");
+      var top=el("div","rc-top");
+      var h=el("h3",null,t.name);
+      top.appendChild(h); top.appendChild(el("span","cat",catIcon(t.cat)));
+      c.appendChild(top);
+      c.appendChild(el("p",null,t.desc));
+      var m=el("div","meta",PRICE[t.price]+" · "+(t.arabic==="yes"?"عربي":t.arabic==="partial"?"عربي جزئي":"إنجليزي"));
+      c.appendChild(m);
+      var b=el("button","btn","التفاصيل"); b.type="button"; b.style.marginTop=".5rem";
+      b.addEventListener("click",function(){ openTool(t.id); });
+      c.appendChild(b);
+      r.appendChild(c);
+    });
+  }
+
+  function sync(){
+    renderChips(); render();
+    var parts=[];
+    if(state.cat!=="all") parts.push("cat="+encodeURIComponent(state.cat));
+    if(state.q) parts.push("q="+encodeURIComponent(state.q));
+    if(state.free) parts.push("free=1");
+    if(state.arabic) parts.push("ar=1");
+    if(state.api) parts.push("api=1");
+    if(state.sort!=="default") parts.push("sort="+state.sort);
+    var hash=parts.length? "#"+parts.join("&") : "";
+    if(location.hash!==hash) history.replaceState(null,"",hash||location.pathname+location.search);
+  }
+
+  function readHash(){
+    var h=location.hash.replace(/^#/,"");
+    if(!h) return null;
+    if(h.indexOf("tool=")===0) return {tool:decodeURIComponent(h.slice(5))};
+    var o={};
+    h.split("&").forEach(function(kv){ var p=kv.split("="); o[p[0]]=decodeURIComponent(p[1]||""); });
+    return o;
+  }
+
+  function applyHash(){
+    var o=readHash();
+    if(!o) return;
+    if(o.tool){ openTool(o.tool,true); return; }
+    if(o.cat) state.cat=o.cat;
+    if(o.q!=null){ state.q=o.q; document.getElementById("q").value=o.q; }
+    state.free=o.free==="1"; state.arabic=o.ar==="1"; state.api=o.api==="1";
+    if(o.sort) { state.sort=o.sort; document.getElementById("sort").value=o.sort; }
+    sync();
+  }
+
+  function openTool(id, fromHash){
+    var t=BYID[id]; if(!t) return;
+    var d=document.getElementById("dialog");
+    d.textContent="";
+    var close=el("button","close","✕"); close.type="button"; close.setAttribute("aria-label","إغلاق");
+    close.addEventListener("click",closeDialog); d.appendChild(close);
+    var h=el("h2",null,t.name); h.id="dlgTitle"; d.appendChild(h);
+    var meta=el("div","badges"); meta.appendChild(badges(t)); d.appendChild(meta);
+    var lead=el("p","lead",t.long||t.desc); d.appendChild(lead);
+    if(t.fit){ var fit=el("div","fit"); fit.appendChild(el("b",null,"مناسبة لإيه: ")); fit.appendChild(document.createTextNode(t.fit)); d.appendChild(fit); }
+    var alts=(t.alts||[]).map(function(a){ return BYID[a]; }).filter(Boolean);
+    if(alts.length){
+      d.appendChild(el("h4",null,"بدائل قريبة"));
+      var al=el("div","altlist");
+      alts.forEach(function(a){
+        var b=el("button",null,a.name); b.type="button";
+        b.addEventListener("click",function(){ openTool(a.id); });
+        al.appendChild(b);
+      });
+      d.appendChild(al);
+    }
+    var act=el("div","dlg-actions");
+    var go=el("a","btn btn-primary","افتح الموقع الرسمي ↗"); go.href=t.url; go.target="_blank"; go.rel="noopener noreferrer";
+    act.appendChild(go);
+    var cop=el("button","btn","انسخ اللينك"); cop.type="button";
+    cop.addEventListener("click",function(){
+      var link=location.origin+location.pathname+"#tool="+encodeURIComponent(t.id);
+      if(navigator.clipboard){ navigator.clipboard.writeText(link); cop.textContent="اتنسخ ✓"; setTimeout(function(){cop.textContent="انسخ اللينك";},1500); }
+    });
+    act.appendChild(cop);
+    d.appendChild(act);
+    d.appendChild(el("div","dlg-meta","القسم: "+catName(t.cat)+" · آخر تحقق على اللينك: "+fmtDate(DATA.meta.verified_at)+" · "+PRICE[t.price]+" · "+AR[t.arabic]+(t.api?" · بها API":"")));
+    document.getElementById("overlay").setAttribute("data-open","1");
+    document.body.style.overflow="hidden";
+    if(!fromHash) history.replaceState(null,"","#tool="+encodeURIComponent(t.id));
+    close.focus();
+  }
+
+  function closeDialog(){
+    document.getElementById("overlay").setAttribute("data-open","0");
+    document.body.style.overflow="";
+    var o=readHash();
+    if(o&&o.tool) history.replaceState(null,"",location.pathname+location.search);
+  }
+
+  function addForm(){
+    var d=document.getElementById("dialog"); d.textContent="";
+    var close=el("button","close","✕"); close.type="button"; close.setAttribute("aria-label","إغلاق"); close.addEventListener("click",closeDialog); d.appendChild(close);
+    var h=el("h2","","اقترح أداة"); h.id="dlgTitle"; d.appendChild(h);
+    d.appendChild(el("p","lead","املأ البيانات، والزر هيجهّز رسالة إيميل فيها الاقتراح. مفيش سيرفر ولا حساب — الرسالة بتتبعت من برنامج البريد عندك."));
+    var form=el("form","form-grid");
+    function textField(label,name,ph,full,tag){
+      var w=el("div","field"+(full?" full":""));
+      var l=el("label",null,label); l.setAttribute("for","f_"+name); w.appendChild(l);
+      var i=document.createElement(tag||"input");
+      i.id="f_"+name; i.name=name; i.placeholder=ph||"";
+      if(tag==="textarea") i.rows=3;
+      w.appendChild(i); form.appendChild(w); return i;
+    }
+    function selectField(label,name,options){
+      var w=el("div","field");
+      var l=el("label",null,label); l.setAttribute("for","f_"+name); w.appendChild(l);
+      var sel=document.createElement("select"); sel.id="f_"+name; sel.name=name;
+      options.forEach(function(o){ var op=document.createElement("option"); op.value=o.v; op.textContent=o.t; sel.appendChild(op); });
+      w.appendChild(sel); form.appendChild(w); return sel;
+    }
+    textField("اسم الأداة *","name","مثال: Perplexity");
+    textField("لينك الموقع الرسمي *","url","https://…");
+    selectField("القسم","cat",(DATA.categories||[]).map(function(c){ return {v:c.name,t:c.icon+" "+c.name}; }));
+    selectField("السعر","price",[{v:"مجاني",t:"مجاني"},{v:"مجاني بحدود",t:"مجاني بحدود"},{v:"مدفوع",t:"مدفوع"}]);
+    textField("ليه تستاهل تتضاف؟","note","وصف قصير أو ملاحظة",true,"textarea");
+    textField("لينك بديل (اختياري)","alt","https://…",true);
+    d.appendChild(form);
+    var act=el("div","dlg-actions");
+    var send=el("button","btn btn-primary","جهّز الإيميل"); send.type="button";
+    send.addEventListener("click",function(){
+      var email=(DATA.meta&&DATA.meta.contact_email)||"";
+      var nm=document.getElementById("f_name").value.trim();
+      var ur=document.getElementById("f_url").value.trim();
+      if(!nm||!ur){ alert("اكتب اسم الأداة ولينكها على الأقل."); return; }
+      var body=["اقتراح أداة للدليل:","","الاسم: "+nm,"اللينك: "+ur,"القسم: "+document.getElementById("f_cat").value,
+                "السعر: "+document.getElementById("f_price").value,"ملاحظة: "+document.getElementById("f_note").value,
+                "لينك بديل: "+document.getElementById("f_alt").value,"","— أُرسلت من صفحة دليل أدوات AI عربي"].join("\n");
+      var href="mailto:"+email+"?subject="+encodeURIComponent("اقتراح أداة: "+nm)+"&body="+encodeURIComponent(body);
+      window.location.href=href;
+    });
+    act.appendChild(send);
+    d.appendChild(act);
+    d.appendChild(el("div","dlg-meta","لو الزر مفتحش برنامج البريد، ابعت الاقتراح من حسابك على GitHub في Issues الريبو."));
+    document.getElementById("overlay").setAttribute("data-open","1");
+    document.body.style.overflow="hidden";
+    document.getElementById("f_name").focus();
+  }
+
+  function wire(){
+    var q=document.getElementById("q");
+    q.addEventListener("input",function(){ state.q=q.value; sync(); });
+    document.getElementById("sort").addEventListener("change",function(e){ state.sort=e.target.value; sync(); });
+    document.getElementById("resetBtn").addEventListener("click",function(){
+      state={q:"",cat:"all",free:false,arabic:false,api:false,sort:"default"};
+      q.value=""; document.getElementById("sort").value="default"; sync();
+    });
+    document.getElementById("addLink").addEventListener("click",function(e){ e.preventDefault(); addForm(); });
+    document.getElementById("addLink2").addEventListener("click",function(e){ e.preventDefault(); addForm(); });
+    document.getElementById("overlay").addEventListener("click",function(e){ if(e.target.id==="overlay") closeDialog(); });
+    document.addEventListener("keydown",function(e){
+      if(e.key==="Escape") closeDialog();
+      if(e.key==="/" && document.activeElement!==q){ e.preventDefault(); q.focus(); }
+    });
+    window.addEventListener("hashchange",function(){ var o=readHash(); if(o&&o.tool) openTool(o.tool,true); else if(!o) closeDialog(); });
+  }
+
+  fetch("data/tools.json",{cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(d){
+    DATA=d; TOOLS=d.tools||[];
+    TOOLS.forEach(function(t){ BYID[t.id]=t; });
+    renderStats(); renderRecent(); wire(); applyHash(); if(!readHash()) sync();
+    document.getElementById("footMeta").textContent =
+      TOOLS.length+" أداة في "+(d.categories||[]).length+" قسم · آخر تحقق على اللينكات: "+fmtDate(d.meta.verified_at)+" · بدون تتبع وبدون أي API وقت التشغيل.";
+  }).catch(function(err){
+    document.getElementById("grid").innerHTML='<div class="empty">مش قادر أحمّل ملف البيانات (data/tools.json).</div>';
+    console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
